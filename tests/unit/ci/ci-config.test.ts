@@ -60,7 +60,7 @@ afterEach(() => {
 describe('reproducible Bun configuration', () => {
   it('enables frozen lockfile installs', () => {
     const bunfig = readFileSync(join(root, 'bunfig.toml'), 'utf8');
-    const installSection = bunfig.match(/^\[install\]\n([\s\S]*?)(?=^\[|$)/m)?.[1];
+    const installSection = bunfig.split(/^\[install\]\s*$/m)[1]?.split(/^\[/m)[0];
 
     expect(installSection).toMatch(/^frozenLockfile = true$/m);
   });
