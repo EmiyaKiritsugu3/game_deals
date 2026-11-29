@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.13
+          bun-version: 1.4.2
       - run: bun ci
       - name: Mutation Testing (placeholder)
         run: |
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.13
+          bun-version: 1.4.2
       - run: bun ci
       - name: Dead code (strict)
         run: bunx knip
@@ -84,7 +84,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.13
+          bun-version: 1.4.2
       - run: bun ci
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps chromium
@@ -113,14 +113,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.13
+          bun-version: 1.4.2
       - run: bun ci
       - name: Lighthouse CI budgets
         run: >
           bunx @lhci/cli@0.14.0 autorun
-          --collect.url="$LHCI_URL/"
-          --collect.url="$LHCI_URL/deals/under-10"
-          --collect.url="$LHCI_URL/search"
+          --collect.url="${LHCI_URL%/}/"
+          --collect.url="${LHCI_URL%/}/deals/under-10"
+          --collect.url="${LHCI_URL%/}/search"
         env:
           LHCI_BUILD_CONTEXT__CURRENT_BRANCH: main
 
@@ -131,11 +131,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.3.13
+          bun-version: 1.4.2
       - run: bun ci
       - name: Coverage report
         run: |
-          bun test --coverage 2>&1 | tee coverage-nightly.txt
+          set -o pipefail
+          bun run test:coverage 2>&1 | tee coverage-nightly.txt
           grep -E "All files| Branches | Lines |Functions|Statements" coverage-nightly.txt || true
       - name: Upload coverage data
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
