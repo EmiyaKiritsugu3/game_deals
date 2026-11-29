@@ -94,6 +94,16 @@ describe('patched dependency pins', () => {
     expect(packageJson.devDependencies.vitest).toBe('4.1.12');
   });
 
+  it('pins Vitest coverage integration to 4.1.12', () => {
+    const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      devDependencies: Record<string, string>;
+    };
+    const coverageVersion = packageJson.devDependencies['@vitest/coverage-istanbul'];
+
+    expect(coverageVersion).toBe('4.1.12');
+    expect(coverageVersion).toBe(packageJson.devDependencies.vitest);
+  });
+
   it('overrides the patched transitive dependencies', () => {
     const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
       resolutions: Record<string, string>;
