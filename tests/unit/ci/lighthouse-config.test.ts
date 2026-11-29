@@ -62,7 +62,11 @@ describe('nightly.yml lighthouse job (T10)', () => {
         LHCI_URL: baseUrl,
         PATH: `${directory}${delimiter}${process.env.PATH ?? ''}`,
       },
+      timeout: 5_000,
     });
+
+    expect(result.error).toBeUndefined();
+
     const urls = readFileSync(argumentsFile, 'utf8')
       .split('\n')
       .filter((argument) => argument.startsWith('--collect.url='))
