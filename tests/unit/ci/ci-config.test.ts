@@ -104,6 +104,14 @@ describe('patched dependency pins', () => {
     expect(coverageVersion).toBe(packageJson.devDependencies.vitest);
   });
 
+  it('pins the direct fast-uri dependency to 3.1.9', () => {
+    const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+
+    expect(packageJson.dependencies['fast-uri']).toBe('3.1.9');
+  });
+
   it('overrides the patched transitive dependencies', () => {
     const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
       resolutions: Record<string, string>;
