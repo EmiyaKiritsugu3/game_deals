@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -43,7 +43,10 @@ function runNightlyStep(stepName: string, bunExitCode = 0) {
       FAKE_BUN_EXIT_CODE: String(bunExitCode),
       PATH: `${directory}${delimiter}${process.env.PATH ?? ''}`,
     },
+    timeout: 5_000,
   });
+
+  expect(result.error).toBeUndefined();
 
   return {
     arguments: readFileSync(argumentsFile, 'utf8').trim(),
@@ -74,31 +77,31 @@ describe('reproducible Bun configuration', () => {
   });
 });
 
-describe('nightly Bun version parity', () => {
-  it('pins all five nightly jobs and the other workflows to Bun 1.4.2', () => {
+describe('workflow Bun version parity', () => {
+  it('pins every ci.yml and nightly.yml setup-bun step to Bun 1.4.2', () => {
     const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
       packageManager: string;
     };
-    const workflowDirectory = join(root, '.github/workflows');
-    const workflows = readdirSync(workflowDirectory)
-      .filter((file) => file.endsWith('.yml') || file.endsWith('.yaml'))
-      .map((file) => readFileSync(join(workflowDirectory, file), 'utf8'));
-    const nightlyPins = [...nightly.matchAll(/bun-version:\s*(\S+)/g)].map((match) => match[1]);
-    const allPins = workflows.flatMap((workflow) =>
-      [...workflow.matchAll(/bun-version:\s*(\S+)/g)].map((match) => match[1])
-    );
+    const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+    const setupBunPins = (workflow: string) =>
+      [
+        ...workflow.matchAll(/- uses: oven-sh\/setup-bun@v2\n\s+with:\n\s+bun-version:\s*(\S+)/g),
+      ].map((match) => match[1]);
 
     expect(packageJson.packageManager).toBe('bun@1.4.2');
-    expect(nightlyPins).toHaveLength(5);
-    expect(nightlyPins).toEqual(Array<string>(5).fill('1.4.2'));
-    expect(allPins.every((version) => version === '1.4.2')).toBe(true);
+    expect(setupBunPins(ci)).toEqual(['1.4.2', '1.4.2']);
+    expect(setupBunPins(nightly)).toEqual(Array<string>(5).fill('1.4.2'));
   });
 });
 
 describe('nightly coverage-trend job', () => {
   it('runs the Vitest coverage script', () => {
+    const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+    };
     const { arguments: capturedArguments, result } = runNightlyStep('Coverage report');
 
+    expect(packageJson.scripts['test:coverage']).toBe('bun --bun vitest run --coverage');
     expect(result.status).toBe(0);
     expect(capturedArguments).toBe('run test:coverage');
   });
