@@ -77,6 +77,37 @@ describe('reproducible Bun configuration', () => {
   });
 });
 
+describe('patched dependency pins', () => {
+  it('pins Next to 16.4.6', () => {
+    const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+
+    expect(packageJson.dependencies.next).toBe('16.4.6');
+  });
+
+  it('pins Vitest to 4.1.12', () => {
+    const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      devDependencies: Record<string, string>;
+    };
+
+    expect(packageJson.devDependencies.vitest).toBe('4.1.12');
+  });
+
+  it('overrides the patched transitive dependencies', () => {
+    const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+      resolutions: Record<string, string>;
+    };
+
+    expect(packageJson.resolutions).toMatchObject({
+      'fast-uri': '3.1.9',
+      glob: '14.0.6',
+      minimatch: '11.0.9',
+      'smol-toml': '1.9.1',
+    });
+  });
+});
+
 describe('workflow Bun version parity', () => {
   it('pins every ci.yml and nightly.yml setup-bun step to Bun 1.4.2', () => {
     const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
